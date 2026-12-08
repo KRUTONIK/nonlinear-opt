@@ -1,0 +1,64 @@
+name: Windows CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.10.0'
+          arch: win64_msvc2022_64
+      - name: Установка Qt MSBuild
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'qt-msbuild.zip'
+          $dir = Join-Path $env:RUNNER_TEMP 'qt-msbuild'
+          Invoke-WebRequest 'https://download.qt.io/official_releases/vsaddin/3.4.1/qt-vsaddin-msbuild-3.4.1.zip' -OutFile $zip
+          Expand-Archive $zip $dir
+          $targets = Get-ChildItem $dir -Recurse -Filter qt.targets | Select-Object -First 1
+          if (!$targets) { throw 'qt.targets not found' }
+          "QtMsBuild=$($targets.DirectoryName)" >> $env:GITHUB_ENV
+      - name: Сборка решения
+        shell: pwsh
+        run: |
+          msbuild NonlinearOptimizationVariant14.sln /m /p:Configuration=Release /p:Platform=x64 "/p:QtInstall=$env:QT_ROOT_DIR" "/p:QtMsBuild=$env:QtMsBuild"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Модульные тесты
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          $vstest = Join-Path $vs 'Common7\IDE\CommonExtensions\Microsoft\TestWindow\vstest.console.exe'
+          & $vstest bin\Release\OptimizationTests.dll /Platform:x64 /Logger:trx /ResultsDirectory:TestResults
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $trx = Get-ChildItem TestResults -Filter '*.trx' | Select-Object -First 1
+          if (!$trx) { throw 'Test results missing' }
+          [xml]$result = Get-Content $trx.FullName
+          if ([int]$result.TestRun.ResultSummary.Counters.executed -lt 27) { throw 'Not all tests executed' }
+      - name: Подготовка приложения
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory dist | Out-Null
+          Copy-Item bin\Release\OptimizationFrontendQt.exe,bin\Release\ReportBatchExporter.exe dist
+          & "$env:QT_ROOT_DIR\bin\windeployqt.exe" --release --no-translations dist\OptimizationFrontendQt.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nonlinear-opt-windows-x64
+          path: dist/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: TestResults/
+          if-no-files-found: warn
