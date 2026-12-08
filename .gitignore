@@ -1,0 +1,28 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.VC.db
+*.VC.opendb
+
+# Результаты сборки
+bin/
+obj/
+x64/
+Debug/
+Release/
+*.o
+*.obj
+*.exe
+*.dll
+*.lib
+*.pdb
+*.ilk
+*.tlog
+
+# Локальные зависимости и результаты
+QtMsBuild/
+TestResults/
+dist/
+export_*/
+report_export_*/
