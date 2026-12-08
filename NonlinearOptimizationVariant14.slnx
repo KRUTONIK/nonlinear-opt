@@ -1,0 +1,9 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+  </Configurations>
+  <Project Path="Backend/OptimizationBackend.vcxproj" Id="b21fdb67-6a5e-4e1d-a755-0f4208d53a31" />
+  <Project Path="FrontendQt/OptimizationFrontendQt.vcxproj" Id="c0a241b1-83a5-4aa6-b1d5-5a8c23a0aeb0" />
+  <Project Path="Tests/OptimizationTests.vcxproj" Id="d6d63092-8e6c-4e89-9f49-0a65d4b73b11" />
+  <Project Path="ReportBatchExporter/ReportBatchExporter.vcxproj" Id="f2d4f689-8834-47cf-872f-6b80ee7d0d41" />
+</Solution>

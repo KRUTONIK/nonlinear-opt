@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Header Files"><UniqueIdentifier>{33333333-3333-3333-3333-333333333333}</UniqueIdentifier></Filter>
+    <Filter Include="Source Files"><UniqueIdentifier>{44444444-4444-4444-4444-444444444444}</UniqueIdentifier></Filter>
+    <Filter Include="Form Files"><UniqueIdentifier>{55555555-5555-5555-5555-555555555555}</UniqueIdentifier></Filter>
+    <Filter Include="Resource Files"><UniqueIdentifier>{66666666-6666-6666-6666-666666666666}</UniqueIdentifier></Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="main.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="QtWidgetsApplication.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="PlotWidgets.cpp"><Filter>Source Files</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <QtUic Include="QtWidgetsApplication.ui"><Filter>Form Files</Filter></QtUic>
+    <QtMoc Include="QtWidgetsApplication.h"><Filter>Header Files</Filter></QtMoc>
+    <QtMoc Include="PlotWidgets.h"><Filter>Header Files</Filter></QtMoc>
+    <QtRcc Include="QtWidgetsApplication.qrc"><Filter>Resource Files</Filter></QtRcc>
+  </ItemGroup>
+</Project>
